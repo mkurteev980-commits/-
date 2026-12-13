@@ -7,8 +7,9 @@ PH=[(16.75,"ПРАВИЛО ПЕРВОЕ."),(17.84,"НЕ ПОКАЗЫВАЙ ЕЙ 
 (26.4,"ПРАВИЛО ВТОРОЕ."),(27.68,"ДЕВУШКА С ГИТАРОЙ ЖДЁТ,"),(28.96,"КОГДА ТЫ МОРГНЁШЬ."),(30.08,"СМОТРИ ТОЛЬКО В ОКНО."),(31.45,None),
 (31.6,"ГЛАЗА ЖЖЁТ."),(32.72,"ТЫ НЕ МОРГАЕШЬ."),(33.7,None),
 (33.84,"ПРАВИЛО ТРЕТЬЕ."),(35.04,"В 03:00 ДВЕРИ ОТКРОЮТСЯ."),(37.28,"НЕ ВЫХОДИ."),(38.45,None),
+(38.62,"03:00."),(39.6,"ДВЕРИ ОТКРЫЛИСЬ."),(40.72,"КОНТРОЛЁР УЖЕ НА ПЛАТФОРМЕ."),(42.48,"МАШЕТ ТЕБЕ."),(43.4,None),
 (47.44,"ЧТО ТЫ СДЕЛАЕШЬ?"),(48.72,"А — ВЫЙТИ НА ПЛАТФОРМУ."),(50.72,"Б — БЕЖАТЬ К МАШИНИСТУ."),(52.64,"ПИШИ В КОММЕНТАХ: А ИЛИ Б."),(55.4,None)]
-RED={"НЕ","БИЛЕТ.","ДЕДОМ.","МОРГНЁШЬ.","ОКНО.","ВЫХОДИ.","ШИРЕ.","А","Б","Б.","«БИЛЕТИК?»","ЖЖЁТ.","ПЕРВОЕ.","ВТОРОЕ.","ТРЕТЬЕ."}
+RED={"03:00.","ТЕБЕ.","НЕ","БИЛЕТ.","ДЕДОМ.","МОРГНЁШЬ.","ОКНО.","ВЫХОДИ.","ШИРЕ.","А","Б","Б.","«БИЛЕТИК?»","ЖЖЁТ.","ПЕРВОЕ.","ВТОРОЕ.","ТРЕТЬЕ."}
 def subs(t0,t1):
     o=[]
     for i,(a,txt) in enumerate(PH[:-1]):
@@ -23,6 +24,32 @@ def ctrl_check(t):
 def eyes_check(t):
     v.s_stare(t+2)
     E(f'<rect x="0" y="0" width="1080" height="1920" fill="#a0101a" opacity="{0.12+0.08*abs(__import__("math").sin(t*6)):.2f}"/>')
+import math
+def exit_doors(t):
+    v.bgs2.tambour(t)
+    g=min(1,max(0,(t-0.9)/0.5))*270   # doors slide open at "двери открылись"
+    if g>2:
+        x0,x1=540-g,540+g
+        E(f'<rect x="{x0:.0f}" y="330" width="{x1-x0:.0f}" height="1190" fill="#0b1426"/>')
+        E(f'<rect x="{x0:.0f}" y="1180" width="{x1-x0:.0f}" height="340" fill="#c9d4e4"/>')
+        E(f'<circle cx="{540+g*0.4:.0f}" cy="520" r="40" fill="#f6f1d6"/>')
+        E(f'<rect x="{x0:.0f}" y="330" width="{x1-x0:.0f}" height="1190" fill="#ffe7a3" opacity="0.08"/>')
+        prims.tube([(x0,340),(x0,1510)],12,"#1a1c1e"); prims.tube([(x1,340),(x1,1510)],12,"#1a1c1e")
+    # conductor: stands at doors, then steps out into the night
+    if t<0.9:
+        v.put(v.CTRL,540,1880,1.05,v.P2(v.CTRL,gx=0.3,gy=0))
+    else:
+        k=min(1,(t-1.3)/0.9) if t>1.3 else 0
+        P=v.mv(v.CTRL,v.rig.mv_walk,t,mouth=None,gx=0,gy=0) if k>0 else v.P2(v.CTRL,gx=-0.6,mouth="smile")
+        v.put(v.CTRL,540,1880-560*k,1.05-0.55*k,P)
+    E(f'<rect x="0" y="0" width="1080" height="1920" fill="#000" opacity="0.15"/>')
+def exit_platform(t):
+    v.bgs2.platform(t)
+    k=min(1,t/1.6)
+    x=235+(720-235)*k; y=1000+(1640-1000)*k; s=0.28+(0.62-0.28)*k
+    if t<1.6: P=v.mv(v.CTRL,v.rig.mv_walk,t,mouth=None,gx=0.3,gy=0)
+    else: P=v.mv(v.CTRL,v.rig.mv_wave,t-1.6,mouth=None,gx=-0.6,gy=0)
+    v.put(v.CTRL,x,y,s,P)
 R=v.RULES
 S=[ # (t0,t1,fn,dy,plaque)
  (16.6,20.8,lambda t:v.rule3(t,*R[0][:2],R[0][2],R[0][3],R[0][4],R[0][5],2.75),300,None),
@@ -31,6 +58,8 @@ S=[ # (t0,t1,fn,dy,plaque)
  (31.5,33.75,eyes_check,0,None),
  (33.75,38.5,lambda t:v.rule3(t,*R[2][:2],R[2][2],R[2][3],R[2][4],R[2][5],3.4),300,None),
  (47.3,60.3,v.choice3,300,None),
+ (38.5,40.7,lambda t:exit_doors(t),0,"ТАМБУР · 03:00"),
+ (40.7,43.4,lambda t:exit_platform(t),0,"СОСНОВЫЙ БОР-2 · 03:00"),
 ]
 def frame(si,t):
     t0,t1,fn,dy,plq=S[si]
