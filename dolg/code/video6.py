@@ -208,8 +208,8 @@ def scene(T):
         t=T-84.65; E(cam(t/7.5,1.0,1.2,400,1000)); BG("bathroom"); dark(0.35)
         if T<88.5: put(DIMA,540,1820,1.0,pose(DIMA,t,gx=-1,gy=0,wide=1 if T>87 else 0,mouth="o" if T>87 else "none",blink=0))
         else:
-            x=walk(DIMA,T,540,300,88.5,90.3,1820,1.0,gx=-1,mouth="sad")
-            if T>=90.3:
+            if T<90.3: x=walk(DIMA,T,540,300,88.5,90.3,1820,1.0,gx=-1,mouth="sad")
+            else:
                 k=EASE((T-90.3)/1.2); P=pose(DIMA,t,gx=-1,gy=-0.2,mouth="sad",L=(lerp(-96,-230,k),lerp(1004,900,k),1),kL="open")
                 E('<rect width="1080" height="1920" fill="#000" opacity="0"/>'); put(DIMA,300,1820,1.0,P)
         E('</g>'); vig(0.65); redpulse(t,0.3)
