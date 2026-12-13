@@ -85,3 +85,13 @@ save("rule",cat(reverb(tone(1046,0.5,0.25)+tone(1568,0.5,0.2)*0.5,0.6,0.3)))
 save("wrong",cat(tone(220,0.18,0.1)+tone(233,0.18,0.1),sil(0.05),tone(208,0.3,0.15)+tone(220,0.3,0.15)))
 save("right",cat(tone(784,0.1,0.06),tone(1175,0.3,0.12)))
 print(sorted(os.listdir("sfx")))
+# шаги
+x=sil(0.9)
+for k in range(3):
+    p=int(SR*k*0.28); s=thud(140,0.05,0.9)*0.7; x[p:p+len(s)]+=s[:len(x)-p]
+save("steps",reverb(x,0.4,0.2))
+# скрип стула
+tt=t(0.6); sc=bp(rng.standard_normal(len(tt)),300,1800)*(0.5+0.5*np.sin(2*np.pi*14*tt))*np.sin(np.pi*tt/0.6)
+save("chair",sc)
+# захлопнутая дверь
+s=thud(70,0.25,1.2); save("slam",reverb(s,0.9,0.35))
