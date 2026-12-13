@@ -18,7 +18,14 @@ def subs(t0,t1):
             o.append((a-t0,b-t0,txt,{x for x in txt.split() if x in RED}))
     return o
 def ctrl_check(t):
-    v.s_ctrl_walk(t)
+    v.bgs2.wagon(t)
+    k=min(1,t/2.0); ke=k*k*(3-2*k)
+    sc=0.42+0.8*ke; y=1240+640*ke
+    if t<2.0: P=v.mv(v.CTRL,v.rig.mv_walk,t,mouth=None,gx=0,gy=0)
+    else:
+        P=v.mv(v.CTRL,v.rig.mv_idle,t,gx=-0.3,gy=0.2,mouth=("smile" if t>4.0 else None))
+        if 2.1<t<3.2: P["R"]=(60,760,1); P["kR"]="open"
+    v.put(v.CTRL,540,y,sc,P)
     if t>2.1: v.bubble(560,260,420,130,"«Билетик?»",44,who="КОНТРОЛЁР")
     if t>3.1: v.bubble(80,560,420,130,"«Я с дедом»",44,tail=(1,1),who="ТЫ")
 def eyes_check(t):
