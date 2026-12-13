@@ -1,0 +1,52 @@
+import sys, os, json, subprocess
+sys.path.insert(0,"/home/claude")
+import video3 as v, prims
+from prims import E, defs, out
+PH=[(16.75,"ПРАВИЛО ПЕРВОЕ."),(17.84,"НЕ ПОКАЗЫВАЙ ЕЙ БИЛЕТ."),(19.36,"СКАЖИ, ЧТО ТЫ С ДЕДОМ."),(20.68,None),
+(20.88,"ИЗ ВОСЬМОГО ВАГОНА ИДЁТ КОНТРОЛЁР."),(22.96,"«БИЛЕТИК?»"),(23.84,"— «Я С ДЕДОМ»."),(24.88,"ОНА УЛЫБАЕТСЯ ШИРЕ."),(26.25,None),
+(26.4,"ПРАВИЛО ВТОРОЕ."),(27.68,"ДЕВУШКА С ГИТАРОЙ ЖДЁТ,"),(28.96,"КОГДА ТЫ МОРГНЁШЬ."),(30.08,"СМОТРИ ТОЛЬКО В ОКНО."),(31.45,None),
+(31.6,"ГЛАЗА ЖЖЁТ."),(32.72,"ТЫ НЕ МОРГАЕШЬ."),(33.7,None),
+(33.84,"ПРАВИЛО ТРЕТЬЕ."),(35.04,"В 03:00 ДВЕРИ ОТКРОЮТСЯ."),(37.28,"НЕ ВЫХОДИ."),(38.45,None),
+(47.44,"ЧТО ТЫ СДЕЛАЕШЬ?"),(48.72,"А — ВЫЙТИ НА ПЛАТФОРМУ."),(50.72,"Б — БЕЖАТЬ К МАШИНИСТУ."),(52.64,"ПИШИ В КОММЕНТАХ: А ИЛИ Б."),(55.4,None)]
+RED={"НЕ","БИЛЕТ.","ДЕДОМ.","МОРГНЁШЬ.","ОКНО.","ВЫХОДИ.","ШИРЕ.","А","Б","Б.","«БИЛЕТИК?»","ЖЖЁТ.","ПЕРВОЕ.","ВТОРОЕ.","ТРЕТЬЕ."}
+def subs(t0,t1):
+    o=[]
+    for i,(a,txt) in enumerate(PH[:-1]):
+        if txt and t0<=a<t1:
+            b=PH[i+1][0]
+            o.append((a-t0,b-t0,txt,{x for x in txt.split() if x in RED}))
+    return o
+def ctrl_check(t):
+    v.s_ctrl_walk(t)
+    if t>2.1: v.bubble(560,260,420,130,"«Билетик?»",44,who="КОНТРОЛЁР")
+    if t>3.1: v.bubble(80,560,420,130,"«Я с дедом»",44,tail=(1,1),who="ТЫ")
+def eyes_check(t):
+    v.s_stare(t+2)
+    E(f'<rect x="0" y="0" width="1080" height="1920" fill="#a0101a" opacity="{0.12+0.08*abs(__import__("math").sin(t*6)):.2f}"/>')
+R=v.RULES
+S=[ # (t0,t1,fn,dy,plaque)
+ (16.6,20.8,lambda t:v.rule3(t,*R[0][:2],R[0][2],R[0][3],R[0][4],R[0][5],2.75),300,None),
+ (20.8,26.3,ctrl_check,0,"ВАГОН 7 · 02:59"),
+ (26.3,31.5,lambda t:v.rule3(t,*R[1][:2],R[1][2],R[1][3],R[1][4],R[1][5],3.75),300,None),
+ (31.5,33.75,eyes_check,0,None),
+ (33.75,38.5,lambda t:v.rule3(t,*R[2][:2],R[2][2],R[2][3],R[2][4],R[2][5],3.4),300,None),
+ (47.3,60.3,v.choice3,300,None),
+]
+def frame(si,t):
+    t0,t1,fn,dy,plq=S[si]
+    prims.reset(); prims.DETAIL[0]=True; defs.append(prims.DETAIL_DEFS)
+    defs.append('<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>')
+    E(v.cam(min(1,t/(t1-t0)),1.0,1.03)); fn(t); E("</g>"); v.vignette()
+    if plq: v.plaque(plq)
+    E(f'<g transform="translate(0,{dy})">'); v.subtitle(t,subs(t0,t1)); E('</g>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>{"".join(defs)}</defs>'+"".join(out)+'</svg>'
+if __name__=="__main__":
+    si=int(sys.argv[1]); a=int(sys.argv[2]); b=int(sys.argv[3])
+    d=f"/home/claude/v3f/s{si}"; os.makedirs(d,exist_ok=True)
+    t0,t1=S[si][0],S[si][1]
+    n=int(round((t1-t0)*25))
+    for i in range(a,min(b,n)):
+        p=f"{d}/f_{i:04d}.png"
+        if os.path.exists(p): continue
+        open(p+".svg","w").write(frame(si,i/25))
+        subprocess.run(["rsvg-convert","-w","1080","-h","1920",p+".svg","-o",p],check=True); os.remove(p+".svg")
