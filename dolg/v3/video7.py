@@ -18,8 +18,8 @@ S(8.6,10.9,"ОНИ ЗНАЮТ ТВОЁ ИМЯ.",["ИМЯ."])
 S(11.2,13.2,"ТЫ БЕЖИШЬ ДОМОЙ.",[]); S(13.3,15.9,"У ПОДЪЕЗДА — ТОТ ЖЕ ЧЁРНЫЙ ДЖИП.",["ДЖИП."])
 S(23.2,25.4,"ТЕЛЕВИЗОРА НЕТ УЖЕ НЕДЕЛЮ.",["НЕТ"]); S(25.5,27.9,"А НА КАЛЕНДАРЕ ОБВЕДЕНА ПЯТНИЦА.",["ПЯТНИЦА."])
 S(28.2,30.4,"НОЧЬ. МАМА НА СМЕНЕ.",[]); S(30.5,32.9,"ЗВОНОК В ДВЕРЬ.",["ДВЕРЬ."])
-S(40.2,42.4,"СООБЩЕНИЕ С НЕЗНАКОМОГО НОМЕРА.",[]); S(42.5,44.9,"ФОТО ТВОЕГО КЛАССА.",["КЛАССА."])
-S(45.2,47.4,"КЛЮЧ ВХОДИТ В ЗАМОК.",["ЗАМОК."]); S(47.5,51.8,"ЭТО ПАПИН КЛЮЧ. С ТВОИМ БРЕЛОКОМ.",["ПАПИН"])
+S(40.2,42.4,"СООБЩЕНИЕ ОТ ПАПЫ.",["ПАПЫ."]); S(42.5,44.9,"ЗНАЧИТ, ПАПА НЕ С НИМИ?",[])
+S(45.2,47.4,"ЗАМОК ПОВОРАЧИВАЕТСЯ САМ.",["САМ."]); S(47.5,51.8,"У НИХ КЛЮЧ ОТ ВАШЕЙ КВАРТИРЫ.",["КЛЮЧ"])
 S(52.2,54.6,"А ЗА ИХ СПИНАМИ НА ЛЕСТНИЦЕ…",[]); S(54.7,57.8,"СТОИТ ПАПА.",["ПАПА."])
 
 def door_leaf(th):
@@ -43,6 +43,23 @@ def person_kid(x,y,s,col,a):
     E(f'<path d="M {x:.1f} {y:.1f} L {x+18*s:.1f} {y+26*s:.1f}" stroke="#2f3f58" stroke-width="{7*s:.1f}" stroke-linecap="round"/>')
     E(f'<rect x="{x-11*s:.1f}" y="{y-42*s:.1f}" width="{22*s:.1f}" height="{40*s:.1f}" rx="{8*s:.1f}" fill="{col}" stroke="#1d1b22" stroke-width="3"/>')
     E(f'<circle cx="{x:.1f}" cy="{y-56*s:.1f}" r="{13*s:.1f}" fill="#ecc29c" stroke="#1d1b22" stroke-width="3"/></g>')
+def phone_msg(t):
+    E('<g transform="translate(240,330)">')
+    E('<rect x="0" y="0" width="600" height="1180" rx="70" fill="#111216" stroke="#1d1b22" stroke-width="8"/>')
+    E('<rect x="22" y="22" width="556" height="1136" rx="52" fill="#e9e6df"/>')
+    E('<rect x="22" y="22" width="556" height="150" rx="52" fill="#2b5c8a"/><rect x="22" y="120" width="556" height="52" fill="#2b5c8a"/>')
+    E('<circle cx="100" cy="110" r="36" fill="#c9a466" stroke="#fff" stroke-width="4"/>'); label("П",34,100,122,"#fff",800)
+    label("Папа",34,155,105,"#fff",800,anchor="start"); label("был(а) только что",22,155,140,"#cfe0f0",800,anchor="start")
+    msgs=[(0.3,"Сынок"),(1.0,"Не открывай им."),(1.8,"Что бы ни случилось."),(2.7,"Я скоро буду.")]
+    y=300
+    for i,(t0,m) in enumerate(msgs):
+        if t<t0: break
+        k=EASE(min(1,(t-t0)/0.25)); w=text_w(m,38,800)+60
+        E(f'<g opacity="{k:.2f}" transform="translate(0,{(1-k)*20:.0f})"><rect x="50" y="{y}" width="{w:.0f}" height="84" rx="26" fill="#fff" stroke="#c9c4b8" stroke-width="2"/>')
+        label(m,38,80,y+56,"#1d1b22",800,anchor="start"); label("23:44",20,60+w,y+76,"#8a8f99",800,anchor="start"); E('</g>'); y+=106
+    if t>3.2 and int(t*3)%2==0: label("Папа печатает…",30,60,y+40,"#2b5c8a",800,anchor="start")
+    E('<rect x="50" y="1060" width="500" height="64" rx="32" fill="#fff" stroke="#c9c4b8" stroke-width="2"/>'); label("Сообщение",26,80,1102,"#a8a296",800,anchor="start")
+    E('</g>')
 def scene7(T):
     if T<5.5:   # ШКОЛА: Дима выходит из ворот, бандиты ждут
         t=T; E(cam(t/5.5,1.0,1.08,540,1300)); BG("school")
@@ -105,11 +122,12 @@ def scene7(T):
         up=EASE((t-3.0)/0.5) if t>3 else 0
         if t<3.0: P["L"]=(-30,560,1); P["R"]=(30,560,1); P["kL"]=P["kR"]="open"; P["hdy"]=12
         else: P["gx"]=1; P["gy"]=0; P["brow"]=0.3
-        put(PAPA,250,1680,0.95,P); table_fg()
-        if t<1.8: walk(DIMA,t,1200,860,0.0,1.8,1720,0.95,gx=-1)
-        else: put(DIMA,860,1720,0.95,pose(DIMA,t,gx=-1,gy=0.2,talk=abs(math.sin(t*12)) if 1.9<t<3.0 else 0))
+        put(PAPA,250,1680,0.95,P)
+        if t<1.8: walk(DIMA,t,1200,840,0.0,1.8,1490,0.82,gx=-1)
+        else: put(DIMA,840,1490,0.82,pose(DIMA,t,gx=-1,gy=0.2,talk=abs(math.sin(t*12)) if 1.9<t<3.0 else 0))
+        table_fg()
         E('</g>'); vig(0.3); plaque("КУХНЯ · 19:30",border="#e3b23c")
-        tag(250,860,"ПАПА · СЕРГЕЙ"); tag(860,1000,"ТЫ")
+        tag(250,860,"ПАПА · СЕРГЕЙ"); tag(840,830,"ТЫ")
         if 1.9<t<3.6: bubble(520,300,520,110,"«Пап, кто такой Рустам?»",32,who="ТЫ")
         if t>=3.6: bubble(60,300,560,150,"«Не лезь в это.\nИди к себе.»",34,who="ПАПА",tail=(0,1))
         fade(t,7.0)
@@ -140,36 +158,37 @@ def scene7(T):
             if 1.2<=tt<1.7: stamp("БАХ!",760,560,tt-1.2,70,"#e5484d",10)
             if tt>2.0: bubble(240,280,620,150,"«Открывай, Дима.\nМы знаем, что ты один»",34,who="ШРАМ")
         fade(t,7.0)
-    elif T<45.0:  # телефон
-        t=T-40.0
-        if t<2.4: z,cx,cy=1.0,540,960
-        else: z,cx,cy=1.0+0.55*EASE((t-2.4)/0.6),500,650
-        sh=(math.sin(T*90)*5 if 0.2<=t<0.9 else 0)
-        E(f'<g transform="translate({sh:.1f},0)">'); E(cam(1,z,z,cx,cy)); BG("phone"); E('</g></g>'); vig(0.3)
+    elif T<45.0:  # сообщение от папы
+        t=T-40.0; sh=(math.sin(T*90)*5 if 0.0<=t<0.7 else 0)
+        E(f'<g transform="translate({sh:.1f},0)">'); E(cam2(540,960,1.0+0.04*t)); BG("hallway"); E('</g>')
+        E('<rect width="1080" height="1920" fill="#05060a" opacity="0.6"/>')
+        phone_msg(t); E('</g>'); vig(0.3)
         fade(t,5.0)
     elif T<52.0:  # ключ в замке → дверь на цепочке → брелок
         t=T-45.0
-        if t<4.0:
+        if True:
             op=0 if t<1.6 else 46*EASE((t-1.6)*5); jerk=(math.exp(-(t-1.6)*5)*math.sin((t-1.6)*50)*16 if t>=1.6 else 0)
             E(f'<g transform="translate({jerk:.1f},0)">'); E(cam2(690,930,1.45)); BG("hallway")
             if t>=0.3: E('<g transform="translate(722,935)"><rect x="-6" y="-40" width="12" height="44" fill="#c9a466" stroke="#1d1b22" stroke-width="4"/></g>')
             if op>0: door_gap(op,hand=t>2.0,t=T)
             E('</g></g>'); vig(0.45)
-        else:
-            V.scene(56.0+(t-4.0))
+        if t>4.2: stamp("ЦЕПОЧКА!",540,520,t-4.2,60,"#e5484d",-5)
         fade(t,7.0)
-    elif T<58.0:  # ТВИСТ: подъезд — бандиты у двери 47, на лестнице папа
-        t=T-52.0; E(cam(t/6,1.0,1.12,600,1000)); BG("stairwell")
+    elif T<58.0:  # ТВИСТ: подъезд — дверь 47 на цепочке, бандиты, на лестнице папа
+        t=T-52.0; E(cam(t/6,1.0,1.08,600,1000)); BG("stairwell")
+        E('<path d="M 940 584 L 978 588 L 978 1436 L 940 1440 Z" fill="#07080c"/>')
+        E('<rect x="952" y="700" width="22" height="160" fill="#e3b23c" opacity="0.85"/>')   # Дима за щелью
+        E('<path d="M 930 960 L 990 952" stroke="#1d1b22" stroke-width="9"/><path d="M 930 960 L 990 952" stroke="#d6dbe0" stroke-width="5" stroke-dasharray="12 5"/>')
         papa_in=EASE((t-2.4)/1.0) if t>2.4 else 0
         if papa_in>0:
-            P=pose(PAPA,t,gx=-0.5,gy=0.6,mouth="sad"); E(f'<g opacity="{papa_in:.2f}">'); put(PAPA,880,1500,0.82,P); E('</g>')
-        PB=pose(BIG,t,gx=1,gy=0); PB["R"]=(80,880,-1); put(BIG,520,1580,0.92,PB)
-        put(THIN,260,1560,0.86,pose(THIN,t,gx=1,mouth="smirk",R=(40,760,-1)))
+            P=pose(PAPA,t,gx=1,gy=0.6,mouth="sad",talk=abs(math.sin(t*11)) if t>4.2 else 0); E(f'<g opacity="{papa_in:.2f}">'); put(PAPA,lerp(60,220,papa_in),1470,0.74,P); E('</g>')
+        put(THIN,560,1570,0.86,pose(THIN,t,gx=1,mouth="smirk"))
+        PB=pose(BIG,t,gx=1,gy=0); PB["R"]=(120,860,-1); put(BIG,780,1590,0.92,PB)
         E('</g>'); vig(0.4)
         plaque("ПОДЪЕЗД · 23:47",border="#e5484d")
-        if t>2.6: tag(880,780,"ПАПА","#e5484d")
+        if t>2.6: tag(220,760,"ПАПА","#e5484d")
         if t>2.7: stamp("ПАПА С НИМИ?",540,600,t-2.7,58,"#e5484d",-4)
-        if t>4.2: bubble(420,260,560,110,"«Сынок, открой…»",36,who="ПАПА")
+        if t>4.2: bubble(300,220,600,150,"«Сынок, сними\nцепочку…»",36,who="ПАПА")
     else:  # конец
         t=T-58.0; E('<rect width="1080" height="1920" fill="#0b0a0d"/>')
         label("ПРОДОЛЖЕНИЕ",78,540,860,"#fff",800); label("СЛЕДУЕТ…",78,540,950,"#fff",800)
