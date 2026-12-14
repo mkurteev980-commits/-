@@ -21,6 +21,28 @@ S(28.2,30.4,"НОЧЬ. МАМА НА СМЕНЕ.",[]); S(30.5,32.9,"ЗВОНОК
 S(40.2,42.4,"СООБЩЕНИЕ С НЕЗНАКОМОГО НОМЕРА.",[]); S(42.5,44.9,"ФОТО ТВОЕГО КЛАССА.",["КЛАССА."])
 S(45.2,47.4,"КЛЮЧ ВХОДИТ В ЗАМОК.",["ЗАМОК."]); S(47.5,51.8,"ЭТО ПАПИН КЛЮЧ. С ТВОИМ БРЕЛОКОМ.",["ПАПИН"])
 S(52.2,54.6,"А ЗА ИХ СПИНАМИ НА ЛЕСТНИЦЕ…",[]); S(54.7,57.8,"СТОИТ ПАПА.",["ПАПА."])
+
+def door_leaf(th):
+    c=math.cos(math.radians(th)); w=144*c; e=144*math.sin(math.radians(th))*0.14
+    x0=228; E(f'<path d="M {x0} 1020 L {x0+w:.1f} {1020-e:.1f} L {x0+w:.1f} {1260+e:.1f} L {x0} 1260 Z" fill="#6a3f2c" stroke="#1d1b22" stroke-width="4"/>')
+    if w>30:
+        E(f'<path d="M {x0+w*0.12:.1f} {1040-e*0.1:.1f} L {x0+w*0.88:.1f} {1040-e*0.9:.1f} L {x0+w*0.88:.1f} {1130-e*0.9:.1f} L {x0+w*0.12:.1f} {1130-e*0.1:.1f} Z" fill="#00000022"/>')
+        E(f'<path d="M {x0+w*0.12:.1f} {1150-e*0.1:.1f} L {x0+w*0.88:.1f} {1150-e*0.9:.1f} L {x0+w*0.88:.1f} {1240+e*0.9:.1f} L {x0+w*0.12:.1f} {1240+e*0.1:.1f} Z" fill="#00000022"/>')
+        E(f'<rect x="{x0+w-20:.1f}" y="{1130-e:.1f}" width="10" height="34" rx="4" fill="#c9cfd5" stroke="#1d1b22" stroke-width="3"/>')
+        E(f'<rect x="{x0+w*0.5-14:.1f}" y="{1060-e*0.5:.1f}" width="28" height="16" fill="#e8e4da" stroke="#1d1b22" stroke-width="2"/>')
+def walker(x,y,s,t,col,hair,d=-1):
+    a=math.sin(t*7)*0.45; bob=abs(math.sin(t*7))*3*s
+    for sg in (1,-1):
+        E(f'<path d="M {x:.1f} {y-34*s-bob:.1f} L {x+math.sin(a*sg)*24*s:.1f} {y:.1f}" stroke="#2f3f58" stroke-width="{8*s:.1f}" stroke-linecap="round"/>')
+    E(f'<rect x="{x-13*s:.1f}" y="{y-82*s-bob:.1f}" width="{26*s:.1f}" height="{50*s:.1f}" rx="{9*s:.1f}" fill="{col}" stroke="#1d1b22" stroke-width="3"/>')
+    E(f'<path d="M {x:.1f} {y-74*s-bob:.1f} L {x+math.sin(-a)*16*s:.1f} {y-44*s-bob:.1f}" stroke="{col}" stroke-width="{7*s:.1f}" stroke-linecap="round"/>')
+    E(f'<circle cx="{x:.1f}" cy="{y-98*s-bob:.1f}" r="{15*s:.1f}" fill="#ecc29c" stroke="#1d1b22" stroke-width="3"/>')
+    E(f'<path d="M {x-15*s:.1f} {y-100*s-bob:.1f} Q {x:.1f} {y-120*s-bob:.1f} {x+15*s:.1f} {y-100*s-bob:.1f} Z" fill="{hair}"/>')
+def person_kid(x,y,s,col,a):
+    E(f'<g transform="rotate({math.degrees(-a)*0.5:.1f} {x:.1f} {y:.1f})">')
+    E(f'<path d="M {x:.1f} {y:.1f} L {x+18*s:.1f} {y+26*s:.1f}" stroke="#2f3f58" stroke-width="{7*s:.1f}" stroke-linecap="round"/>')
+    E(f'<rect x="{x-11*s:.1f}" y="{y-42*s:.1f}" width="{22*s:.1f}" height="{40*s:.1f}" rx="{8*s:.1f}" fill="{col}" stroke="#1d1b22" stroke-width="3"/>')
+    E(f'<circle cx="{x:.1f}" cy="{y-56*s:.1f}" r="{13*s:.1f}" fill="#ecc29c" stroke="#1d1b22" stroke-width="3"/></g>')
 def scene7(T):
     if T<5.5:   # ШКОЛА: Дима выходит из ворот, бандиты ждут
         t=T; E(cam(t/5.5,1.0,1.08,540,1300)); BG("school")
@@ -43,11 +65,39 @@ def scene7(T):
         E('</g>'); vig(0.3)
         if t>1.8: bubble(420,320,620,150,"«Дима? Передай папе:\nсрок — пятница»",34,who="ШРАМ")
         fade(t,5.5)
-    elif T<16.0:  # двор, бег к подъезду, джип
-        t=T-11.0; E(cam(t/5,1.0,1.05,540,1400)); BG("courtyard")
-        if t<4.0: walk(DIMA,t*1.6,1150,330,0.2*1.6,4.0*1.6,1540,0.62,gx=-1,wide=1,mouth="o")
-        E('</g>'); vig(0.3); plaque("ДВОР · 19:10",border="#e3b23c")
-        if t>2.3: stamp("777",600,1560,t-2.3,44,"#e5484d",0)
+    elif T<16.0:  # двор: бежит по тротуару → к подъезду → открывает дверь → заходит
+        t=T-11.0; E(cam(t/5,1.0,1.04,400,1300)); BG("courtyard")
+        # качели с детьми
+        for sx,ph in ((925,0.0),(1000,1.7)):
+            a=0.55*math.sin(t*3.2+ph); ex,ey=sx+math.sin(a)*110,1180+math.cos(a)*110
+            E(f'<path d="M {sx} 1180 L {ex:.0f} {ey:.0f}" stroke="#1d1b22" stroke-width="3"/>')
+            person_kid(ex,ey+4,0.8,"#e5484d" if ph==0 else "#5b8ff0",a)
+            E(f'<rect x="{ex-16:.0f}" y="{ey-2:.0f}" width="32" height="8" rx="3" fill="#8a5530" stroke="#1d1b22" stroke-width="3"/>')
+        # прохожие
+        k=min(1,t/5); walker(lerp(1080,760,k),1262,1.05,t,"#6a7a5a","#3a2a22")
+        k=min(1,t/5); walker(lerp(470,700,k),lerp(1460,1330,k),lerp(1.35,1.15,k),t+0.4,"#c46a8a","#8a5a2a",d=1)
+        if t<2.7: th=0
+        elif t<3.9: th=78*EASE(min(1,(t-2.7)/0.35))
+        else: th=78*(1-EASE(min(1,(t-3.9)/0.35)))
+        if t<3.1: door_leaf(th)
+        # Дима
+        if t<1.6: walk(DIMA,t*1.25,1180,300,0,2.0,1515,0.6,gx=-1,wide=1,mouth="o")
+        elif t<2.5:
+            k=(t-1.6)/0.9; y=lerp(1515,1262,k); sc=lerp(0.6,0.40,k)
+            P=pose(DIMA,t,gx=-0.2,gy=-0.6,wide=1); a_=math.sin(t*9)
+            P["ank"]={-1:(0,-max(0,a_)*34),1:(0,-max(0,-a_)*34)}; P["bob"]=-abs(a_)*10
+            put(DIMA,300,y,sc,P)
+        elif t<3.8:
+            k=max(0,(t-3.1)/0.7); y=lerp(1262,1250,k); sc=lerp(0.40,0.37,k)
+            P=pose(DIMA,t,gx=-0.4,gy=-0.8)
+            if k>0: a_=math.sin(t*9); P["ank"]={-1:(0,-max(0,a_)*30),1:(0,-max(0,-a_)*30)}
+            put(DIMA,300+lerp(0,6,k),y,sc,P)
+            if k>0: E(f'<rect x="228" y="1020" width="144" height="240" fill="#0c0d12" opacity="{min(0.97,k*1.2):.2f}"/>')
+        else:
+            E('<rect x="228" y="1020" width="144" height="240" fill="#0c0d12"/>')
+        if t>=3.1: door_leaf(th)
+        E('</g>'); vig(0.25); plaque("ДВОР · 19:10",border="#e3b23c")
+        if t>2.3: stamp("777",620,1640,t-2.3,44,"#e5484d",0)
         fade(t,5.0)
     elif T<23.0:  # кухня: папа сидит, Дима заходит
         t=T-16.0; E(cam(t/7,1.0,1.06,540,1200)); BG("kitchen")
